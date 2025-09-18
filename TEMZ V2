@@ -1,0 +1,157 @@
+--[[
+   TEMZ MAIN CHEAT (With Key System + Auto Gun Detector + Give All Items)
+   Author: Temzy
+   Key: NAKUHA-MO-ANG-KEY
+--]]
+
+--// Load Rayfield Library
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+--// Window Setup
+local Window = Rayfield:CreateWindow({
+   Name = "TEMZ MAIN CHEAT",
+   LoadingTitle = "TEMZ MAIN CHEAT",
+   LoadingSubtitle = "by Temzy",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "TEMZMainConfig",
+      FileName = "TEMZConfig"
+   },
+   Discord = {
+      Enabled = false,
+      Invite = "",
+      RememberJoins = false
+   },
+
+   --// Key System Settings
+   KeySystem = true,
+   KeySettings = {
+      Title = "TEMZ Key System",
+      Subtitle = "Enter the access key",
+      Note = "GUSTO MO KEY? BALA KA JAN",
+      FileName = "TEMZKeySave",
+      SaveKey = true,
+      GrabKeyFromSite = false,
+      Key = {"NAKUHA-MO-ANG-KEY"} -- ✅ Updated valid key
+   }
+})
+
+--// Tabs
+local MainTab   = Window:CreateTab("Main Script", 4483362458)
+local GunTab    = Window:CreateTab("Gun Spawner", 4483362458)
+local AladiaTab = Window:CreateTab("Aladia", 4483362458)
+
+--// Universal weapon spawner
+local function spawnWeapon(weaponName)
+    local player = game.Players.LocalPlayer
+
+    -- 1. Check OTSM system
+    local otsm = game.ReplicatedStorage:FindFirstChild("OTSM_System")
+    if otsm and otsm:FindFirstChild("Guns") and otsm.Guns:FindFirstChild(weaponName) then
+        otsm.Guns[weaponName]:Clone().Parent = player.Backpack
+        return true
+    end
+
+    -- 2. Check ReplicatedStorage.Weapons
+    local weapons = game.ReplicatedStorage:FindFirstChild("Weapons")
+    if weapons and weapons:FindFirstChild(weaponName) then
+        weapons[weaponName]:Clone().Parent = player.Backpack
+        return true
+    end
+
+    -- 3. Check ServerStorage
+    local ss = game:GetService("ServerStorage")
+    if ss:FindFirstChild(weaponName) then
+        ss[weaponName]:Clone().Parent = player.Backpack
+        return true
+    end
+
+    warn("❌ Weapon not found: " .. weaponName)
+    return false
+end
+
+--// Function to auto-detect all guns
+local function detectGuns()
+    local gunList = {}
+
+    -- 1. OTSM Guns
+    local otsm = game.ReplicatedStorage:FindFirstChild("OTSM_System")
+    if otsm and otsm:FindFirstChild("Guns") then
+        for _, gun in pairs(otsm.Guns:GetChildren()) do
+            table.insert(gunList, gun.Name)
+        end
+    end
+
+    -- 2. ReplicatedStorage.Weapons
+    local weapons = game.ReplicatedStorage:FindFirstChild("Weapons")
+    if weapons then
+        for _, gun in pairs(weapons:GetChildren()) do
+            table.insert(gunList, gun.Name)
+        end
+    end
+
+    -- 3. ServerStorage
+    local ss = game:GetService("ServerStorage")
+    for _, gun in pairs(ss:GetChildren()) do
+        if gun:IsA("Tool") or gun:IsA("Model") then
+            table.insert(gunList, gun.Name)
+        end
+    end
+
+    return gunList
+end
+
+--// Add buttons for all detected guns
+local allGuns = detectGuns()
+for _, gunName in ipairs(allGuns) do
+    GunTab:CreateButton({
+        Name = gunName .. " [Auto]",
+        Callback = function()
+            spawnWeapon(gunName)
+        end,
+    })
+end
+
+--// Give All Items button
+GunTab:CreateButton({
+    Name = "🔥 GIVE ALL ITEMS 🔥",
+    Callback = function()
+        for _, gunName in ipairs(allGuns) do
+            spawnWeapon(gunName)
+        end
+        print("✅ All detected guns have been added to your Backpack!")
+    end,
+})
+
+--// Example Main Script Feature
+MainTab:CreateButton({
+   Name = "Print Hello",
+   Callback = function()
+      print("Hello from TEMZ Main Script!")
+   end,
+})
+
+--// Aladia Feature (external script loader)
+AladiaTab:CreateButton({
+   Name = "Activate Aladia Effect",
+   Callback = function()
+      local ok, err = pcall(function()
+         local raw = game:HttpGet("https://raw.githubusercontent.com/777x888/PAID-SCRIPT-L/refs/heads/main/PaidScript777x.lua.txt", true)
+         local fn = loadstring(raw)
+         if fn then
+            fn()
+         else
+            error("loadstring failed")
+         end
+      end)
+      if not ok then
+         Rayfield:Notify({
+            Title = "Aladia Error",
+            Content = "Failed to load Aladia script: ".. tostring(err),
+            Duration = 5,
+            Image = 4483362458
+         })
+         warn("Aladia load error:", err)
+      end
+   end,
+})
